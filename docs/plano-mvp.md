@@ -74,7 +74,9 @@ Podem inspirar o novo fluxo: atribuição por etapa, formulário estruturado, en
 
 ## Arquitetura proposta
 
-Monólito Laravel organizado por áreas de tenancy, identidade, acadêmico, pessoas, comunicação, documentos e auditoria. Toda consulta e gravação de dado escolar deve incluir tenant. Resolver tenant pela associação autenticada/contexto selecionado no servidor, nunca confiar apenas num `tenant_id` recebido do navegador. Aplicar escopo tenant em policies e consultas, validar que chaves relacionadas pertencem ao mesmo tenant e testar acesso cruzado entre escolas. Usar Form Requests para validação e services/actions pequenos para transições que alteram dados. Interface Blade com componentes reativos a definir na primeira etapa. Notificações assíncronas podem usar filas quando os canais forem decididos.
+Monólito Laravel em DDD simples, organizado por módulos de negócio: Tenancy, Identity, Pessoas, Acadêmico, Acompanhamento, Comunicação, Documentos e Auditoria. Controllers ficam na borda HTTP: recebem Form Requests, delegam a Actions/Use Cases do módulo e retornam view ou redirect. Regras de negócio e transições ficam nos módulos; Eloquent é usado diretamente onde suficiente, sem criar repositórios genéricos por padrão.
+
+Toda consulta e gravação de dado escolar deve incluir tenant. Resolver tenant pela associação autenticada/contexto selecionado no servidor, nunca confiar apenas num `tenant_id` recebido do navegador. Aplicar escopo tenant em policies e consultas, validar que chaves relacionadas pertencem ao mesmo tenant e verificar acesso cruzado entre escolas. Interface Blade usa shell persistente com sidebar, cabeçalho e componentes de listagem/cartão seguindo o padrão visual do meuboteco, com marca e paleta EBEN e nomes escolares. Notificações assíncronas podem usar filas quando os canais forem decididos.
 
 Não decidir agora um motor de workflow genérico nem pacote externo de permissões. A primeira organização/tenant poderá ser a escola piloto, mas o schema e as autorizações já devem suportar múltiplos tenants sem compartilhamento acidental de dados.
 
@@ -105,9 +107,11 @@ Não decidir agora um motor de workflow genérico nem pacote externo de permiss�
 
 ## Próximas etapas
 
-1. Criar esqueleto Laravel 13 com PHP 8.6 e registrar instruções de configuração.
-2. Implementar tenants, associação de usuários, resolução de tenant ativo, isolamento de queries e policies.
-3. Implementar pessoas, perfis, papéis e permissões por tenant.
-4. Implementar estrutura acadêmica e matrículas com tenant obrigatório.
-5. Implementar notas/frequência conforme decisões confirmadas.
-6. Implementar boletins, publicação, comunicados e, depois, fluxo documental.
+1. **Concluído:** esqueleto Laravel 13/PHP 8.6, identidade visual EBEN e ambiente Docker/MySQL.
+2. **Base inicial implementada:** tenants, memberships, tenant resolver, pessoas, papéis e permissões; falta consolidar policies e restrições relacionais contra associação cruzada.
+3. **Base inicial implementada:** login/logout, rate limit de login, painel autenticado e contas de demonstração. O shell visual segue sidebar/header, usa marca EBEN e exibe itens segundo permissões; destinos de módulos ainda são placeholders.
+4. Consolidar o módulo Identity/Tenancy em Actions/use cases e controllers finos; criar administração de contas, memberships, papéis e permissões.
+5. Confirmar escopos e permissões com a escola; criar cadastros de pessoas e vínculos familiares.
+6. Implementar estrutura acadêmica e matrículas com tenant obrigatório.
+7. Implementar notas/frequência conforme decisões confirmadas.
+8. Implementar boletins, publicação, comunicados e, depois, fluxo documental.

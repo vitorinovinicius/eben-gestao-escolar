@@ -6,7 +6,7 @@ services:
       - .:/app
     environment:
       DB_CONNECTION: mysql
-      DB_HOST: mysql
+      DB_HOST: boteco_mysql
       DB_PORT: 3306
       DB_DATABASE: eben_gestao_escolar
       DB_USERNAME: eben
@@ -14,32 +14,18 @@ services:
     ports:
       - "8002:8000"
     command: php artisan serve --host=0.0.0.0 --port=8000
-    depends_on:
-      mysql:
-        condition: service_healthy
-
-  mysql:
-    image: mysql:8.4
-    environment:
-      MYSQL_DATABASE: eben_gestao_escolar
-      MYSQL_USER: eben
-      MYSQL_PASSWORD: eben-local
-      MYSQL_ROOT_PASSWORD: local-root-only
-    volumes:
-      - mysql-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-plocal-root-only"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
+    networks:
+      - default
+      - boteco_db
 
   cloudflared:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     profiles: [tunnel]
     command: tunnel --no-autoupdate --url http://app:8000
-    depends_on:
-      - app
+    networks:
+      - default
+      - boteco_db
 
   composer:
     build: .
@@ -56,16 +42,18 @@ services:
       - .:/app
     environment:
       DB_CONNECTION: mysql
-      DB_HOST: mysql
+      DB_HOST: boteco_mysql
       DB_PORT: 3306
       DB_DATABASE: eben_gestao_escolar
       DB_USERNAME: eben
       DB_PASSWORD: eben-local
     profiles: [tools]
     entrypoint: ["php", "artisan"]
-    depends_on:
-      mysql:
-        condition: service_healthy
+    networks:
+      - default
+      - boteco_db
 
-volumes:
-  mysql-data:
+networks:
+  boteco_db:
+    external: true
+    name: meuboteco_boteco

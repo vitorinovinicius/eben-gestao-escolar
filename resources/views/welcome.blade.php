@@ -78,7 +78,7 @@
                         <a class="primary" href="#solucoes">Conheça a plataforma
                             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </a>
-                        <span class="quiet">Em desenvolvimento</span>
+                        <a class="quiet" href="{{ route('login') }}">Acessar minha conta</a>
                     </div>
                 </div>
                 <div class="hero-art" aria-hidden="true">
